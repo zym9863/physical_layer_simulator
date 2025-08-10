@@ -34,6 +34,24 @@ dependencies:
   # The following adds the Cupertino Icons font to your application.
   # Use with the CupertinoIcons class for iOS style icons.
   cupertino_icons: ^1.0.8
+  
+  # For drag and drop functionality
+  flutter_draggable_gridview: ^0.0.13
+  
+  # For animations
+  flutter_staggered_animations: ^1.1.1
+  
+  # For custom painting and canvas operations
+  custom_painter: ^1.0.0
+  
+  # For state management
+  provider: ^6.1.1
+  
+  # For routing
+  go_router: ^13.2.0
+  
+  # For icons
+  font_awesome_flutter: ^10.6.0
 
 dev_dependencies:
   flutter_test:
