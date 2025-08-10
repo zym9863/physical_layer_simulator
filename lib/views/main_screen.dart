@@ -34,40 +34,113 @@ class _MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: const Color(0xFFF8F9FA),
       appBar: AppBar(
-        title: const Text('网络基石：物理层模拟器'),
-        backgroundColor: Theme.of(context).colorScheme.inversePrimary,
-        bottom: TabBar(
-          controller: _tabController,
-          tabs: const [
-            Tab(icon: Icon(Icons.hub), text: '网络拓扑'),
-            Tab(icon: Icon(Icons.library_books), text: '知识库'),
-            Tab(icon: Icon(Icons.quiz), text: '挑战'),
+        title: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(
+                  colors: [Color(0xFF2196F3), Color(0xFF1976D2)],
+                ),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: const Icon(
+                Icons.hub,
+                color: Colors.white,
+                size: 24,
+              ),
+            ),
+            const SizedBox(width: 12),
+            const Text('网络基石：物理层模拟器'),
           ],
         ),
+        flexibleSpace: Container(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [
+                Colors.white,
+                const Color(0xFF2196F3).withOpacity(0.05),
+              ],
+            ),
+          ),
+        ),
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(60),
+          child: Container(
+            margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(25),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.1),
+                  blurRadius: 8,
+                  offset: const Offset(0, 2),
+                ),
+              ],
+            ),
+            child: TabBar(
+              controller: _tabController,
+              dividerColor: Colors.transparent,
+              tabs: const [
+                Tab(
+                  icon: Icon(Icons.hub),
+                  text: '网络拓扑',
+                  height: 50,
+                ),
+                Tab(
+                  icon: Icon(Icons.library_books),
+                  text: '知识库',
+                  height: 50,
+                ),
+                Tab(
+                  icon: Icon(Icons.quiz),
+                  text: '挑战',
+                  height: 50,
+                ),
+              ],
+            ),
+          ),
+        ),
         actions: [
-          IconButton(
-            icon: Icon(_showDeviceLibrary ? Icons.close : Icons.devices),
-            onPressed: () {
-              setState(() {
-                _showDeviceLibrary = !_showDeviceLibrary;
-              });
-            },
-            tooltip: _showDeviceLibrary ? '隐藏设备库' : '显示设备库',
-          ),
-          IconButton(
-            icon: const Icon(Icons.clear_all),
-            onPressed: () {
-              _showClearConfirmDialog();
-            },
-            tooltip: '清空网络',
-          ),
-          IconButton(
-            icon: const Icon(Icons.info),
-            onPressed: () {
-              _showNetworkStats();
-            },
-            tooltip: '网络统计',
+          Container(
+            margin: const EdgeInsets.only(right: 8),
+            child: Row(
+              children: [
+                _buildActionButton(
+                  icon: _showDeviceLibrary ? Icons.close : Icons.devices,
+                  onPressed: () {
+                    setState(() {
+                      _showDeviceLibrary = !_showDeviceLibrary;
+                    });
+                  },
+                  tooltip: _showDeviceLibrary ? '隐藏设备库' : '显示设备库',
+                  color: _showDeviceLibrary ? Colors.orange : const Color(0xFF2196F3),
+                ),
+                const SizedBox(width: 8),
+                _buildActionButton(
+                  icon: Icons.clear_all,
+                  onPressed: () {
+                    _showClearConfirmDialog();
+                  },
+                  tooltip: '清空网络',
+                  color: Colors.red,
+                ),
+                const SizedBox(width: 8),
+                _buildActionButton(
+                  icon: Icons.analytics,
+                  onPressed: () {
+                    _showNetworkStats();
+                  },
+                  tooltip: '网络统计',
+                  color: Colors.green,
+                ),
+              ],
+            ),
           ),
         ],
       ),
@@ -87,24 +160,72 @@ class _MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
       children: [
         if (_showDeviceLibrary)
           Container(
-            width: 250,
+            width: 280,
             decoration: BoxDecoration(
-              border: Border(
-                right: BorderSide(
-                  color: Theme.of(context).dividerColor,
-                  width: 1,
-                ),
+              color: Colors.white,
+              borderRadius: const BorderRadius.only(
+                topRight: Radius.circular(20),
+                bottomRight: Radius.circular(20),
               ),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.1),
+                  blurRadius: 10,
+                  offset: const Offset(2, 0),
+                ),
+              ],
             ),
             child: const DeviceLibraryPanel(),
           ),
         Expanded(
           child: Container(
-            color: Colors.grey[100],
-            child: const NetworkCanvas(),
+            margin: EdgeInsets.only(left: _showDeviceLibrary ? 8 : 0),
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  const Color(0xFFF8F9FA),
+                  Colors.white,
+                ],
+              ),
+              borderRadius: BorderRadius.circular(20),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.05),
+                  blurRadius: 10,
+                  offset: const Offset(0, 2),
+                ),
+              ],
+            ),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(20),
+              child: const NetworkCanvas(),
+            ),
           ),
         ),
       ],
+    );
+  }
+
+  Widget _buildActionButton({
+    required IconData icon,
+    required VoidCallback onPressed,
+    required String tooltip,
+    required Color color,
+  }) {
+    return Container(
+      decoration: BoxDecoration(
+        color: color.withOpacity(0.1),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: color.withOpacity(0.3)),
+      ),
+      child: IconButton(
+        icon: Icon(icon, color: color),
+        onPressed: onPressed,
+        tooltip: tooltip,
+        iconSize: 20,
+      ),
     );
   }
 

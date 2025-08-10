@@ -90,25 +90,38 @@ class _DeviceWidgetState extends State<DeviceWidget>
                   ? _scaleAnimation.value
                   : (widget.device.isTransmitting ? _pulseAnimation.value : 1.0),
               child: Container(
-                width: 60,
-                height: 60,
+                width: 70,
+                height: 70,
                 decoration: BoxDecoration(
-                  color: widget.device.color.withOpacity(0.1),
+                  gradient: LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [
+                      widget.device.color.withOpacity(0.15),
+                      widget.device.color.withOpacity(0.05),
+                    ],
+                  ),
                   border: Border.all(
                     color: widget.device.isSelected
-                        ? Colors.blue
+                        ? const Color(0xFF2196F3)
                         : (widget.device.isTransmitting
                             ? Colors.orange
                             : widget.device.color),
                     width: widget.device.isSelected ? 3 : 2,
                   ),
-                  borderRadius: BorderRadius.circular(30),
+                  borderRadius: BorderRadius.circular(35),
                   boxShadow: [
+                    BoxShadow(
+                      color: widget.device.color.withOpacity(0.2),
+                      blurRadius: 8,
+                      offset: const Offset(0, 2),
+                    ),
                     if (widget.device.isSelected || widget.device.isTransmitting)
                       BoxShadow(
-                        color: (widget.device.isSelected ? Colors.blue : Colors.orange)
-                            .withOpacity(0.3),
-                        blurRadius: 8,
+                        color: (widget.device.isSelected 
+                            ? const Color(0xFF2196F3) 
+                            : Colors.orange).withOpacity(0.4),
+                        blurRadius: 12,
                         spreadRadius: 2,
                       ),
                   ],
@@ -116,22 +129,43 @@ class _DeviceWidgetState extends State<DeviceWidget>
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Icon(
-                      widget.device.icon,
-                      color: widget.device.color,
-                      size: 24,
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      _getShortName(widget.device.name),
-                      style: TextStyle(
-                        fontSize: 8,
+                    Container(
+                      padding: const EdgeInsets.all(6),
+                      decoration: BoxDecoration(
                         color: widget.device.color,
-                        fontWeight: FontWeight.bold,
+                        borderRadius: BorderRadius.circular(8),
+                        boxShadow: [
+                          BoxShadow(
+                            color: widget.device.color.withOpacity(0.3),
+                            blurRadius: 4,
+                            offset: const Offset(0, 2),
+                          ),
+                        ],
                       ),
-                      textAlign: TextAlign.center,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+                      child: Icon(
+                        widget.device.icon,
+                        color: Colors.white,
+                        size: 20,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withOpacity(0.9),
+                        borderRadius: BorderRadius.circular(6),
+                      ),
+                      child: Text(
+                        _getShortName(widget.device.name),
+                        style: TextStyle(
+                          fontSize: 8,
+                          color: widget.device.color,
+                          fontWeight: FontWeight.w600,
+                        ),
+                        textAlign: TextAlign.center,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     ),
                   ],
                 ),

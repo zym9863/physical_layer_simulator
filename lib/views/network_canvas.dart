@@ -113,28 +113,92 @@ class _NetworkCanvasState extends State<NetworkCanvas> {
   }
 
   Widget _buildToolbar(NetworkTopologyController controller) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        FloatingActionButton(
-          heroTag: "send_data",
-          onPressed: () => _showSendDataDialog(),
-          tooltip: '发送数据',
-          child: const Icon(Icons.send),
+    return Container(
+      padding: const EdgeInsets.all(8),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(20),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.1),
+            blurRadius: 10,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          _buildToolbarButton(
+            icon: Icons.send,
+            onPressed: () => _showSendDataDialog(),
+            tooltip: '发送数据',
+            color: Colors.green,
+          ),
+          const SizedBox(height: 8),
+          _buildToolbarButton(
+            icon: Icons.cable,
+            onPressed: controller.selectedDevice != null
+                ? () => controller.startConnection(controller.selectedDevice!)
+                : null,
+            tooltip: '连接设备',
+            color: controller.selectedDevice != null
+                ? const Color(0xFF2196F3)
+                : Colors.grey,
+            isEnabled: controller.selectedDevice != null,
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildToolbarButton({
+    required IconData icon,
+    required VoidCallback? onPressed,
+    required String tooltip,
+    required Color color,
+    bool isEnabled = true,
+  }) {
+    return Container(
+      width: 50,
+      height: 50,
+      decoration: BoxDecoration(
+        gradient: isEnabled
+            ? LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  color,
+                  color.withOpacity(0.8),
+                ],
+              )
+            : null,
+        color: isEnabled ? null : Colors.grey[300],
+        borderRadius: BorderRadius.circular(15),
+        boxShadow: isEnabled
+            ? [
+                BoxShadow(
+                  color: color.withOpacity(0.3),
+                  blurRadius: 8,
+                  offset: const Offset(0, 2),
+                ),
+              ]
+            : null,
+      ),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onPressed,
+          borderRadius: BorderRadius.circular(15),
+          child: Container(
+            child: Icon(
+              icon,
+              color: isEnabled ? Colors.white : Colors.grey[600],
+              size: 24,
+            ),
+          ),
         ),
-        const SizedBox(height: 8),
-        FloatingActionButton(
-          heroTag: "connect_devices",
-          onPressed: controller.selectedDevice != null
-              ? () => controller.startConnection(controller.selectedDevice!)
-              : null,
-          tooltip: '连接设备',
-          backgroundColor: controller.selectedDevice != null
-              ? Theme.of(context).primaryColor
-              : Colors.grey,
-          child: const Icon(Icons.cable),
-        ),
-      ],
+      ),
     );
   }
 
@@ -344,27 +408,48 @@ class _NetworkCanvasState extends State<NetworkCanvas> {
 class GridPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..color = Colors.grey[300]!
+    final majorPaint = Paint()
+      ..color = const Color(0xFF2196F3).withOpacity(0.1)
+      ..strokeWidth = 1.0;
+      
+    final minorPaint = Paint()
+      ..color = const Color(0xFF2196F3).withOpacity(0.05)
       ..strokeWidth = 0.5;
 
-    const gridSize = 20.0;
+    const majorGridSize = 100.0;
+    const minorGridSize = 20.0;
 
-    // 绘制垂直线
-    for (double x = 0; x < size.width; x += gridSize) {
+    // 绘制次要网格线（小格子）
+    for (double x = 0; x < size.width; x += minorGridSize) {
       canvas.drawLine(
         Offset(x, 0),
         Offset(x, size.height),
-        paint,
+        minorPaint,
       );
     }
 
-    // 绘制水平线
-    for (double y = 0; y < size.height; y += gridSize) {
+    for (double y = 0; y < size.height; y += minorGridSize) {
       canvas.drawLine(
         Offset(0, y),
         Offset(size.width, y),
-        paint,
+        minorPaint,
+      );
+    }
+
+    // 绘制主要网格线（大格子）
+    for (double x = 0; x < size.width; x += majorGridSize) {
+      canvas.drawLine(
+        Offset(x, 0),
+        Offset(x, size.height),
+        majorPaint,
+      );
+    }
+
+    for (double y = 0; y < size.height; y += majorGridSize) {
+      canvas.drawLine(
+        Offset(0, y),
+        Offset(size.width, y),
+        majorPaint,
       );
     }
   }
